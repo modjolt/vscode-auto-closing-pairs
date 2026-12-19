@@ -1,0 +1,117 @@
+{
+  "apexMod": 2,
+  "minEngine": "0.1.0",
+  "madeWith": "0.4.0-rc.6",
+  "id": "auto-closing-pairs",
+  "title": "Choose which pairs close automatically and wrap a selection, per language:…",
+  "app": "microsoft/vscode",
+  "upstream": "https://github.com/microsoft/vscode",
+  "base": {
+    "ref": "1.151.0",
+    "sha": "b0a88f1ae0e77a6c2f8c67a67ff4f514ab307a97"
+  },
+  "requires": [],
+  "checks": [
+    {
+      "name": "stock",
+      "run": "node .apex/mods/auto-closing-pairs/checks/pairs.mjs stock",
+      "timeout": 300
+    },
+    {
+      "name": "markdown",
+      "run": "node .apex/mods/auto-closing-pairs/checks/pairs.mjs markdown",
+      "timeout": 300
+    },
+    {
+      "name": "off",
+      "run": "node .apex/mods/auto-closing-pairs/checks/pairs.mjs off",
+      "timeout": 300
+    },
+    {
+      "name": "live",
+      "run": "node .apex/mods/auto-closing-pairs/checks/pairs.mjs live",
+      "timeout": 300
+    }
+  ],
+  "files": [
+    "src/vs/editor/common/config/editorConfigurationSchema.ts",
+    "src/vs/editor/common/languages/languageConfigurationRegistry.ts"
+  ],
+  "guards": [
+    "stock"
+  ],
+  "evidence": {
+    "state": "verified",
+    "proven": [
+      "markdown",
+      "off",
+      "live"
+    ],
+    "guards": [
+      "stock"
+    ],
+    "on": {
+      "version": "1.151.0",
+      "commit": "b0a88f1ae0e77a6c2f8c67a67ff4f514ab307a97",
+      "os": "darwin-arm64",
+      "osVersion": "27.3",
+      "node": "24.22.3",
+      "date": "2026-12-19"
+    },
+    "record": {
+      "status": "verified",
+      "state": "verified",
+      "ref": "1.151.0",
+      "commit": "b0a88f1ae0e77a6c2f8c67a67ff4f514ab307a97",
+      "content": "4bb860f0b694c37486289e79647a66d540dd6fec694b8d7e3f64a61829c2da01",
+      "refKind": "tag",
+      "env": {
+        "os": "darwin",
+        "arch": "arm64",
+        "where": "host",
+        "osVersion": "27.3"
+      },
+      "checks": [
+        {
+          "name": "stock",
+          "role": "guard",
+          "result": "pass"
+        },
+        {
+          "name": "markdown",
+          "role": "proof",
+          "result": "pass"
+        },
+        {
+          "name": "off",
+          "role": "proof",
+          "result": "pass"
+        },
+        {
+          "name": "live",
+          "role": "proof",
+          "result": "pass"
+        }
+      ],
+      "date": "2026-12-19",
+      "exact": true
+    }
+  },
+  "setup": {
+    "install": "mkdir -p .build/bin && corepack enable --install-directory .build/bin pnpm && PATH=\"$PWD/.build/bin:$PATH\" pnpm install --frozen-lockfile",
+    "test": "npm test",
+    "hints": [],
+    "build": "mkdir -p .build/bin && corepack enable --install-directory .build/bin pnpm && PATH=\"$PWD/.build/bin:$PATH\" node build/next/build-fast.ts"
+  },
+  "hash": "4bb860f0b694c37486289e79647a66d540dd6fec694b8d7e3f64a61829c2da01",
+  "listing": {
+    "description": "Choose which pairs close automatically and wrap a selection, per language:…, for microsoft/vscode 1.151.0. Community mod. Not reviewed by ModJolt. Runs on macOS. Linux not recorded.",
+    "topics": [
+      "vibe-modding",
+      "modjolt-mod",
+      "vscode-mod",
+      "vscode",
+      "javascript"
+    ]
+  }
+}

@@ -1,0 +1,60 @@
+diff --git a/src/vs/editor/common/config/editorConfigurationSchema.ts b/src/vs/editor/common/config/editorConfigurationSchema.ts
+index 76b21723e9dfe9b35a48c7be43e68149d6d63064..b60e9367cf22b38fb33a73c5e07508448cb0d23d 100644
+--- a/src/vs/editor/common/config/editorConfigurationSchema.ts
++++ b/src/vs/editor/common/config/editorConfigurationSchema.ts
+@@ -240,6 +240,24 @@ const editorConfiguration: IConfigurationNode = {
+ 				]
+ 			}
+ 		},
++		'editor.language.autoClosingPairs': {
++			type: ['array', 'null'],
++			default: null, // Not configured: the language's own pairs.
++			markdownDescription: nls.localize('schema.autoClosingPairs', "Defines the pairs that close automatically as you type the opening one, and that wrap a selection, replacing the language's own pairs. Set it for one language, for example `[[\"(\", \")\"], [\"[\", \"]\"], [\"*\", \"*\"]]` under `[markdown]`. An empty list turns them off. Whether quotes and brackets close also follows `#editor.autoClosingQuotes#` and `#editor.autoClosingBrackets#`."),
++			items: {
++				type: 'array',
++				items: [
++					{
++						type: 'string',
++						description: nls.localize('schema.autoClosingPairOpen', 'The character or string sequence that opens the pair.')
++					},
++					{
++						type: 'string',
++						description: nls.localize('schema.autoClosingPairClose', 'The character or string sequence that closes it.')
++					}
++				]
++			}
++		},
+ 		'diffEditor.maxComputationTime': {
+ 			type: 'number',
+ 			default: diffEditorDefaultOptions.maxComputationTime,
+diff --git a/src/vs/editor/common/languages/languageConfigurationRegistry.ts b/src/vs/editor/common/languages/languageConfigurationRegistry.ts
+index fe8a8eeff8cb4ec240324d88eec02f90b18ff2a1..22b9b1d520a242da4f61282091a61d4aa01f3da5 100644
+--- a/src/vs/editor/common/languages/languageConfigurationRegistry.ts
++++ b/src/vs/editor/common/languages/languageConfigurationRegistry.ts
+@@ -145,7 +145,8 @@ function computeConfig(
+ 
+ const customizedLanguageConfigKeys = {
+ 	brackets: 'editor.language.brackets',
+-	colorizedBracketPairs: 'editor.language.colorizedBracketPairs'
++	colorizedBracketPairs: 'editor.language.colorizedBracketPairs',
++	autoClosingPairs: 'editor.language.autoClosingPairs'
+ };
+ 
+ function getCustomizedLanguageConfig(languageId: string, configurationService: IConfigurationService): LanguageConfiguration {
+@@ -157,9 +158,16 @@ function getCustomizedLanguageConfig(languageId: string, configurationService: I
+ 		overrideIdentifier: languageId,
+ 	});
+ 
++	// Pairs set by the user replace the language's own, for closing as you type and for wrapping a selection
++	const autoClosingPairs = validateBracketPairs(configurationService.getValue(customizedLanguageConfigKeys.autoClosingPairs, {
++		overrideIdentifier: languageId,
++	}))?.filter(([open, close]) => open.length > 0 && close.length > 0).map(([open, close]) => ({ open, close }));
++
+ 	return {
+ 		brackets: validateBracketPairs(brackets),
+ 		colorizedBracketPairs: validateBracketPairs(colorizedBracketPairs),
++		autoClosingPairs,
++		surroundingPairs: autoClosingPairs,
+ 	};
+ }
+ 

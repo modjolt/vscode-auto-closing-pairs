@@ -1,0 +1,16 @@
+{
+  "note": "Selected by the author for this page. A selection is not an approval: publishing needs the person's own approval of the exact plan, in their own terminal.",
+  "approved": [
+    {
+      "file": "evidence/auto-closing-pairs.png",
+      "alt": "VS Code with the auto-closing pairs mod in a Markdown file: typing a backtick closed it around npm test, an asterisk closed it around required, and an open parenthesis closed around settings, with the",
+      "approved": true,
+      "size": 33123,
+      "sha256": "12bb1b5fcf4b01dbef987a7ea0041a5b50900a2f1616c7dc0ce67eb8b248b18d",
+      "record": {
+        "content": "4bb860f0b694c37486289e79647a66d540dd6fec694b8d7e3f64a61829c2da01",
+        "date": "2026-12-19"
+      }
+    }
+  ]
+}
