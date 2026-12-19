@@ -32,10 +32,10 @@ In [VS Code](https://github.com/microsoft/vscode) **1.151.0** each language deci
 **2.** Paste:
 
 ```text
-Give me microsoft/vscode with this exact mod: https://github.com/modjolt/vscode-auto-closing-pairs/tree/3e9f0b25879b4781b7f913fc981e082e1d5b8e8f/auto-closing-pairs and nothing else. Use ModJolt from its Claude Code plugin; if ModJolt is not installed, stop and ask me to run /plugin install modjolt --marketplace modjolt/modjolt first. Use a fresh copy of the VS Code version the mod names. VS Code needs Node.js 24.22.3 and pnpm (corepack enable) on PATH before the install. After the install and before the import, run pnpm run build-fast once in that copy: it builds plain VS Code with VS Code's own command, outside ModJolt's isolation, and without it the import fails, because a first build writes files the isolation refuses. Then set the build command with modjolt config build 'mkdir -p .build/bin && corepack enable --install-directory .build/bin pnpm && PATH="$PWD/.build/bin:$PATH" node build/next/build-fast.ts'. Ask me to approve in a terminal where node -v prints v24.22.3. If the approval says the build folder could not be brought up to date, run pnpm run build-fast once more, with that Node.js, before the import. Show me what the mod changes and stop for my own approval before any third-party code runs. Then open the working app.
+Give me microsoft/vscode with this exact mod: https://github.com/modjolt/vscode-auto-closing-pairs/tree/2db617f43ddc3f3cadc468916d82f9d66bfd35a4/auto-closing-pairs and nothing else. Use ModJolt from its Claude Code plugin; if ModJolt is not installed, stop and ask me to run /plugin install modjolt --marketplace modjolt/modjolt first. Use a fresh copy of the VS Code version the mod names. VS Code needs Node.js 24.22.3 and pnpm (corepack enable) on PATH before the install. After the install and before the import, run pnpm run build-fast once in that copy: it builds plain VS Code with VS Code's own command, outside ModJolt's isolation, and without it the import fails, because a first build writes files the isolation refuses. Then set the build command with modjolt config build 'mkdir -p .build/bin && corepack enable --install-directory .build/bin pnpm && PATH="$PWD/.build/bin:$PATH" node build/next/build-fast.ts'. Ask me to approve in a terminal where node -v prints v24.22.3. If the approval says the build folder could not be brought up to date, run pnpm run build-fast once more, with that Node.js, before the import. Show me what the mod changes and stop for my own approval before any third-party code runs. Then open the working app.
 ```
 
-Nothing from the mod runs until you approve it in your own terminal. The link is pinned to commit `3e9f0b25879b4781b7f913fc981e082e1d5b8e8f`.
+Nothing from the mod runs until you approve it in your own terminal. The link is pinned to commit `2db617f43ddc3f3cadc468916d82f9d66bfd35a4`.
 
 ## What it does and does not do
 
@@ -68,7 +68,7 @@ pnpm run build-fast
 
 | | Application runtime | Check record |
 |---|---|---|
-| macOS | Native. Installed, built and the feature tried on a Mac, 2026-12-19, with ModJolt 0.4.0-rc.6. | Its checks need a browser and do not run on a Mac when you add the mod. They passed on the maintainers' Mac when the mod was saved, 2026-12-19. Code: VS Code 1.151.0, mod tree `3e9f0b25879b4781b7f913fc981e082e1d5b8e8f`. Evidence: `auto-closing-pairs/images/auto-closing-pairs.png` in that tree. Checks: `markdown`, `off`, `live`, `wrap`, `stock` and `keep`. |
+| macOS | Native. Installed, built and the feature tried on a Mac, 2026-12-19, with ModJolt 0.4.0-rc.6. | Its checks need a browser and do not run on a Mac when you add the mod. They passed on the maintainers' Mac when the mod was saved, 2026-12-19. Code: VS Code 1.151.0, mod tree `2db617f43ddc3f3cadc468916d82f9d66bfd35a4`. Evidence: `auto-closing-pairs/images/auto-closing-pairs.png` in that tree. Checks: `markdown`, `off`, `live`, `wrap`, `stock` and `keep`. |
 | Linux | The app can run on Linux. | Not recorded. |
 
 Checked with Node.js 24. Node.js 24.22.3 and pnpm. VS Code is large: about 5 GB on disk, and about 5 minutes to install and build on the Mac it was tested on. The download at the top needs neither Node.js nor ModJolt.
