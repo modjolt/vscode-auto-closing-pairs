@@ -31,24 +31,53 @@
       "name": "live",
       "run": "node .apex/mods/auto-closing-pairs/checks/pairs.mjs live",
       "timeout": 300
+    },
+    {
+      "name": "wrap",
+      "run": "node .apex/mods/auto-closing-pairs/checks/pairs.mjs wrap",
+      "timeout": 300
+    },
+    {
+      "name": "keep",
+      "run": "node .apex/mods/auto-closing-pairs/checks/pairs.mjs keep",
+      "timeout": 300
     }
   ],
   "files": [
     "src/vs/editor/common/config/editorConfigurationSchema.ts",
     "src/vs/editor/common/languages/languageConfigurationRegistry.ts"
   ],
+  "checkChanges": [
+    {
+      "at": "2026-12-19T20:11:00.963Z",
+      "reason": "Markdown already wraps with _ and more: check that wrapping keeps the language's own pairs, and prove wrapping from the setting in plain text",
+      "files": [
+        "checks/pairs.mjs changed"
+      ]
+    },
+    {
+      "at": "2026-12-19T20:21:29.630Z",
+      "reason": "Add the keep mode: Markdown's own wrapping pairs still wrap with the setting",
+      "files": [
+        "checks/pairs.mjs changed"
+      ]
+    }
+  ],
   "guards": [
-    "stock"
+    "stock",
+    "keep"
   ],
   "evidence": {
     "state": "verified",
     "proven": [
       "markdown",
       "off",
-      "live"
+      "live",
+      "wrap"
     ],
     "guards": [
-      "stock"
+      "stock",
+      "keep"
     ],
     "on": {
       "version": "1.151.0",
@@ -63,7 +92,7 @@
       "state": "verified",
       "ref": "1.151.0",
       "commit": "b0a88f1ae0e77a6c2f8c67a67ff4f514ab307a97",
-      "content": "4bb860f0b694c37486289e79647a66d540dd6fec694b8d7e3f64a61829c2da01",
+      "content": "4b0cd66501cdb7cce1a95931c95a85a7acab30c68b505131eb9fd0b2778e90f1",
       "refKind": "tag",
       "env": {
         "os": "darwin",
@@ -91,6 +120,16 @@
           "name": "live",
           "role": "proof",
           "result": "pass"
+        },
+        {
+          "name": "wrap",
+          "role": "proof",
+          "result": "pass"
+        },
+        {
+          "name": "keep",
+          "role": "guard",
+          "result": "pass"
         }
       ],
       "date": "2026-12-19",
@@ -103,7 +142,7 @@
     "hints": [],
     "build": "mkdir -p .build/bin && corepack enable --install-directory .build/bin pnpm && PATH=\"$PWD/.build/bin:$PATH\" node build/next/build-fast.ts"
   },
-  "hash": "4bb860f0b694c37486289e79647a66d540dd6fec694b8d7e3f64a61829c2da01",
+  "hash": "4b0cd66501cdb7cce1a95931c95a85a7acab30c68b505131eb9fd0b2778e90f1",
   "listing": {
     "description": "Choose which pairs close automatically and wrap a selection, per language:…, for microsoft/vscode 1.151.0. Community mod. Not reviewed by ModJolt. Runs on macOS. Linux not recorded.",
     "topics": [

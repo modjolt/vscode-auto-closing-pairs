@@ -28,10 +28,22 @@ index 76b21723e9dfe9b35a48c7be43e68149d6d63064..b60e9367cf22b38fb33a73c5e0750844
  			type: 'number',
  			default: diffEditorDefaultOptions.maxComputationTime,
 diff --git a/src/vs/editor/common/languages/languageConfigurationRegistry.ts b/src/vs/editor/common/languages/languageConfigurationRegistry.ts
-index fe8a8eeff8cb4ec240324d88eec02f90b18ff2a1..22b9b1d520a242da4f61282091a61d4aa01f3da5 100644
+index fe8a8eeff8cb4ec240324d88eec02f90b18ff2a1..2419acbf7de2be3a57995945310bdd8f294720a9 100644
 --- a/src/vs/editor/common/languages/languageConfigurationRegistry.ts
 +++ b/src/vs/editor/common/languages/languageConfigurationRegistry.ts
-@@ -145,7 +145,8 @@ function computeConfig(
+@@ -139,13 +139,20 @@ function computeConfig(
+ 
+ 	const customizedConfig = getCustomizedLanguageConfig(languageConfig.languageId, configurationService);
+ 	const data = combineLanguageConfigurations([languageConfig.underlyingConfig, customizedConfig]);
++	if (customizedConfig.autoClosingPairs) {
++		// and also wrap a selection, next to the pairs the language already wraps with
++		const own = languageConfig.underlyingConfig.surroundingPairs ?? languageConfig.underlyingConfig.autoClosingPairs ?? [];
++		const seen = new Set(own.map(p => p.open + '\n' + p.close));
++		data.surroundingPairs = [...own, ...customizedConfig.autoClosingPairs.filter(p => !seen.has(p.open + '\n' + p.close)).map(p => ({ open: p.open, close: p.close }))];
++	}
+ 	const config = new ResolvedLanguageConfiguration(languageConfig.languageId, data);
+ 	return config;
+ }
  
  const customizedLanguageConfigKeys = {
  	brackets: 'editor.language.brackets',
@@ -41,11 +53,11 @@ index fe8a8eeff8cb4ec240324d88eec02f90b18ff2a1..22b9b1d520a242da4f61282091a61d4a
  };
  
  function getCustomizedLanguageConfig(languageId: string, configurationService: IConfigurationService): LanguageConfiguration {
-@@ -157,9 +158,16 @@ function getCustomizedLanguageConfig(languageId: string, configurationService: I
+@@ -157,9 +164,15 @@ function getCustomizedLanguageConfig(languageId: string, configurationService: I
  		overrideIdentifier: languageId,
  	});
  
-+	// Pairs set by the user replace the language's own, for closing as you type and for wrapping a selection
++	// Pairs set by the user replace the language's own for closing as you type
 +	const autoClosingPairs = validateBracketPairs(configurationService.getValue(customizedLanguageConfigKeys.autoClosingPairs, {
 +		overrideIdentifier: languageId,
 +	}))?.filter(([open, close]) => open.length > 0 && close.length > 0).map(([open, close]) => ({ open, close }));
@@ -54,7 +66,6 @@ index fe8a8eeff8cb4ec240324d88eec02f90b18ff2a1..22b9b1d520a242da4f61282091a61d4a
  		brackets: validateBracketPairs(brackets),
  		colorizedBracketPairs: validateBracketPairs(colorizedBracketPairs),
 +		autoClosingPairs,
-+		surroundingPairs: autoClosingPairs,
  	};
  }
  

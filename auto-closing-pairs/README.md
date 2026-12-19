@@ -8,9 +8,7 @@ A community mod. Not reviewed by ModJolt. Not endorsed by vscode.
 
 Choose which pairs close automatically and wrap a selection, per language: editor.language.autoClosingPairs (vscode#38352)
 
-![VS Code with the auto-closing pairs mod in a Markdown file: typing a backtick closed it around npm test, an asterisk closed it around required, and an open parenthesis closed around settings, with the](evidence/auto-closing-pairs.png)
-
-_VS Code with the auto-closing pairs mod in a Markdown file: typing a backtick closed it around npm test, an asterisk closed it around required, and an open parenthesis closed around settings, with the (mod content `4bb860f0b694`, 2026-12-19)._
+No evidence has been approved.
 
 ## Use
 
@@ -34,7 +32,7 @@ Nothing is sent until you approve a publish plan in your own terminal. The repos
 
 | | Application runtime | Check record |
 |---|---|---|
-| macOS | Native. The checks ran the app on the host. | Code: commit `b0a88f1ae0e7` (from tag `1.151.0`), mod content `4bb860f0b694`. Environment: macOS 27.3 (Apple silicon), on the host. Checks: stock passed, markdown passed, off passed, live passed. Date: 2026-12-19. ModJolt 0.4.0-rc.6. |
+| macOS | Native. The checks ran the app on the host. | Code: commit `b0a88f1ae0e7` (from tag `1.151.0`), mod content `4b0cd66501cd`. Environment: macOS 27.3 (Apple silicon), on the host. Checks: stock passed, markdown passed, off passed, live passed, wrap passed, keep passed. Date: 2026-12-19. ModJolt 0.4.0-rc.6. |
 | Linux | Not recorded. | Not recorded. |
 
 ModJolt has not reviewed this mod. The author's own verification is not assumed: ModJolt runs every check again on your machine when you import it. The checks ran with Node 24.22.3.
@@ -52,6 +50,8 @@ It changes these files of microsoft/vscode at commit `b0a88f1ae0e7` (from tag `1
 | `markdown` | proof: failed without the mod, passed with it | `node .apex/mods/auto-closing-pairs/checks/pairs.mjs markdown` |
 | `off` | proof: failed without the mod, passed with it | `node .apex/mods/auto-closing-pairs/checks/pairs.mjs off` |
 | `live` | proof: failed without the mod, passed with it | `node .apex/mods/auto-closing-pairs/checks/pairs.mjs live` |
+| `wrap` | proof: failed without the mod, passed with it | `node .apex/mods/auto-closing-pairs/checks/pairs.mjs wrap` |
+| `keep` | guard: passed with and without the mod | `node .apex/mods/auto-closing-pairs/checks/pairs.mjs keep` |
 
 It does not touch your existing copies of vscode or their data: your agent fetches a fresh copy. Undo restores code, not data the app stored while the mod ran. A check proves the behaviour it tests, not that the code is safe.
 

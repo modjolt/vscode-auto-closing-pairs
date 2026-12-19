@@ -6,7 +6,11 @@
 //   node pairs.mjs stock     in Markdown, without the setting: ( closes, ` and * do not  (guard)
 //   node pairs.mjs markdown  "[markdown]": { "editor.language.autoClosingPairs": [["(", ")"], ["`", "`"],
 //                            ["*", "*"]] }: ` and * close, ( still closes, [ no longer does (the list replaces the
-//                            language's own), and * wraps a selected word  (proof)
+//                            language's own), and _ still wraps a selected word (Markdown's own wrapping is kept)  (proof)
+//   node pairs.mjs keep      with the same setting, Markdown's own wrapping pairs still wrap a selected word: _, ~
+//                            and " (none of them is in the list)  (proof)
+//   node pairs.mjs wrap      "[plaintext]": { "editor.language.autoClosingPairs": [["*", "*"]] }: in plain text *
+//                            closes, and * on a selected word wraps it  (proof)
 //   node pairs.mjs off       "[javascript]": { "editor.language.autoClosingPairs": [] }: in JavaScript, ( and "
 //                            no longer close  (proof)
 //   node pairs.mjs live      the setting added while the file is open applies at once  (proof)
@@ -16,8 +20,8 @@ import path from "node:path";
 import { spawn } from "node:child_process";
 
 const mode = process.argv[2];
-if (!["stock", "markdown", "off", "live"].includes(mode)) {
-  console.error("usage: node pairs.mjs stock|markdown|off|live");
+if (!["stock", "markdown", "keep", "wrap", "off", "live"].includes(mode)) {
+  console.error("usage: node pairs.mjs stock|markdown|keep|wrap|off|live");
   process.exit(2);
 }
 const app = process.cwd();
@@ -47,7 +51,7 @@ const root = fs.mkdtempSync(path.join(os.tmpdir(), "ap-ws-"));
 const work = path.join(root, "work");
 fs.mkdirSync(path.dirname(settings), { recursive: true });
 fs.mkdirSync(work);
-fs.writeFileSync(path.join(work, "notes.md"), "# Notes\n\n"); fs.writeFileSync(path.join(work, "app.js"), "\n");
+fs.writeFileSync(path.join(work, "notes.md"), "# Notes\n\n"); fs.writeFileSync(path.join(work, "app.js"), "\n"); fs.writeFileSync(path.join(work, "notes.txt"), "Notes\n\n");
 const machine = path.dirname(settings);
 const json = (file, value) => { fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, JSON.stringify(value, null, 2)); };
 const base = {
@@ -71,7 +75,7 @@ if (mode === "user") {
 }
 
 const PAIRS = { "editor.language.autoClosingPairs": [["(", ")"], ["`", "`"], ["*", "*"]] };
-const MODE_SETTINGS = { stock: {}, markdown: { "[markdown]": PAIRS }, off: { "[javascript]": { "editor.language.autoClosingPairs": [] } }, live: {} };
+const MODE_SETTINGS = { stock: {}, markdown: { "[markdown]": PAIRS }, keep: { "[markdown]": PAIRS }, off: { "[javascript]": { "editor.language.autoClosingPairs": [] } }, wrap: { "[plaintext]": { "editor.language.autoClosingPairs": [["*", "*"]] } }, live: {} };
 json(settings, { ...base, "window.title": "pairs ${activeEditorShort}", ...MODE_SETTINGS[mode] });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let log = "";
@@ -110,7 +114,7 @@ const waiting = new Map();
 ws.onmessage = (m) => { const d = JSON.parse(m.data); waiting.get(d.id)?.(d.result ?? {}); waiting.delete(d.id); };
 const send = (method, params = {}) => new Promise((r) => { waiting.set(++id, r); ws.send(JSON.stringify({ id, method, params })); });
 const js = async (expression) => (await send("Runtime.evaluate", { expression, returnByValue: true })).result?.value;
-const file = "vscode-remote://127.0.0.1:" + web + path.join(work, mode === "off" ? "app.js" : "notes.md");
+const file = "vscode-remote://127.0.0.1:" + web + path.join(work, ({ off: "app.js", wrap: "notes.txt" }[mode] ?? "notes.md"));
 await send("Page.enable");
 await send("Page.navigate", { url: `http://127.0.0.1:${web}/?folder=${encodeURIComponent(work)}&payload=${encodeURIComponent(JSON.stringify([["openFile", file]]))}` });
 await send("DOM.enable");
@@ -133,7 +137,15 @@ const withCursor = async () => { const t = await lineText(), c = await column();
 const fresh = async () => { await key("End", "End", 35, 4 /* to the end of the file: Cmd+Down on macOS */); await key("ArrowDown", "ArrowDown", 40, 4); await send("Input.dispatchKeyEvent", { type: "keyDown", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13, text: "\r" }); await send("Input.dispatchKeyEvent", { type: "keyUp", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13 }); await sleep(200); };
 const tryType = async (ch) => { await fresh(); await typeKey(ch); return withCursor(); };
 
-const fileName = mode === "off" ? "app.js" : "notes.md";
+const wrapWord = async (ch) => {
+  await fresh();
+  await send("Input.insertText", { text: "bold" }); await sleep(200);
+  for (let i = 0; i < 4; i++) await key("ArrowLeft", "ArrowLeft", 37, 8);
+  await typeKey(ch);
+  return (await lineText()).trim();
+};
+
+const fileName = ({ off: "app.js", wrap: "notes.txt" }[mode] ?? "notes.md");
 await until("the editor did not open", 90, async () => (await title())?.includes(fileName));
 await sleep(1500);
 await click(await box(`document.querySelector(".monaco-editor .view-lines")`));
@@ -143,6 +155,20 @@ if (mode === "stock") {
   const paren = await tryType("("), tick = await tryType("`"), star = await tryType("*");
   if (paren !== "(|)" || tick !== "`|" || star !== "*|") await fail(`without the setting Markdown should close ( only: ( gave ${paren}, \` gave ${tick}, * gave ${star}`);
   console.log(`OK stock: in Markdown ( gives ${paren}, \` gives ${tick}, * gives ${star}`);
+  await end(0);
+}
+
+if (mode === "keep") {
+  const got = [await wrapWord("_"), await wrapWord("~"), await wrapWord('"')];
+  if (got.join(" ") !== '_bold_ ~bold~ "bold"') await fail("Markdown's own wrapping was lost with the setting: _ ~ \" on a selected word gave " + got.join(" "));
+  console.log(`OK keep: with the setting, Markdown's own pairs still wrap a selected word: ${got.join(" ")}`);
+  await end(0);
+}
+
+if (mode === "wrap") {
+  const star = await tryType("*"), wrapped = await wrapWord("*");
+  if (star !== "*|*" || wrapped !== "*bold*") await fail(`in plain text with [["*", "*"]] expected *|* and *bold*: got ${star} and ${wrapped}`);
+  console.log(`OK wrap: in plain text * gives ${star}, and * on the selected word gives ${wrapped}`);
   await end(0);
 }
 
@@ -166,12 +192,8 @@ if (mode === "live") {
 // markdown
 const tick = await tryType("`"), star = await tryType("*"), paren = await tryType("("), bracket = await tryType("[");
 if (tick !== "`|`" || star !== "*|*" || paren !== "(|)" || bracket !== "[|") await fail(`expected \`|\`, *|*, (|) and [|: got ${tick}, ${star}, ${paren}, ${bracket}`);
-// wrap: type a word, select it, type *
-await fresh();
-await send("Input.insertText", { text: "bold" }); await sleep(200);
-for (let i = 0; i < 4; i++) await key("ArrowLeft", "ArrowLeft", 37, 8);
-await typeKey("*");
-const wrapped = (await lineText()).trim();
-if (wrapped !== "*bold*") await fail("typing * on the selected word did not wrap it: " + wrapped);
-console.log(`OK markdown: \` gives ${tick}, * gives ${star}, ( gives ${paren}, [ gives ${bracket} (the list replaces Markdown's own pairs), and * on the selected word gives ${wrapped}`);
+// Markdown's own wrapping is kept: _ is not in the list but still wraps
+const wrapped = await wrapWord("_");
+if (wrapped !== "_bold_") await fail("Markdown's own wrapping was lost: _ on the selected word gave " + wrapped);
+console.log(`OK markdown: \` gives ${tick}, * gives ${star}, ( gives ${paren}, [ gives ${bracket} (the list replaces Markdown's own pairs), and _ on the selected word still gives ${wrapped}`);
 await end(0);
