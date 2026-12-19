@@ -134,7 +134,8 @@ const key = async (k, code, kc, modifiers = 0) => { await send("Input.dispatchKe
 const lineText = async () => (await js(`(() => { const cur = document.querySelector(".monaco-editor .cursors-layer .cursor"); const top = cur?.style.top; const line = [...document.querySelectorAll(".monaco-editor .view-lines .view-line")].find(v => v.style.top === top); return line ? line.textContent.replace(/ /g, " ") : null; })()`)) ?? "";
 const column = async () => Number(/Col (\d+)/.exec(await js(`document.querySelector("#status\\\\.editor\\\\.selection")?.textContent ?? ""`) ?? "")?.[1] ?? 0);
 const withCursor = async () => { const t = await lineText(), c = await column(); return (t.slice(0, c - 1) + "|" + t.slice(c - 1)).trimStart(); };
-const fresh = async () => { await key("End", "End", 35, 4 /* to the end of the file: Cmd+Down on macOS */); await key("ArrowDown", "ArrowDown", 40, 4); await send("Input.dispatchKeyEvent", { type: "keyDown", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13, text: "\r" }); await send("Input.dispatchKeyEvent", { type: "keyUp", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13 }); await sleep(200); };
+// a new empty line after the line being typed on (End with no modifier: the same on macOS, Linux and Windows)
+const fresh = async () => { await key("End", "End", 35); await send("Input.dispatchKeyEvent", { type: "keyDown", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13, text: "\r" }); await send("Input.dispatchKeyEvent", { type: "keyUp", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13 }); await sleep(200); };
 const tryType = async (ch) => { await fresh(); await typeKey(ch); return withCursor(); };
 
 const wrapWord = async (ch) => {

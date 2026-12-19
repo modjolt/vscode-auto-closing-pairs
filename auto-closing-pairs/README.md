@@ -32,7 +32,7 @@ Nothing is sent until you approve a publish plan in your own terminal. The repos
 
 | | Application runtime | Check record |
 |---|---|---|
-| macOS | Native. The checks ran the app on the host. | Code: commit `b0a88f1ae0e7` (from tag `1.151.0`), mod content `4b0cd66501cd`. Environment: macOS 27.3 (Apple silicon), on the host. Checks: stock passed, markdown passed, off passed, live passed, wrap passed, keep passed. Date: 2026-12-19. ModJolt 0.4.0-rc.6. |
+| macOS | Native. The checks ran the app on the host. | Code: commit `b0a88f1ae0e7` (from tag `1.151.0`), mod content `fac8641baf0e`. Environment: macOS 27.3 (Apple silicon), on the host. Checks: stock passed, markdown passed, off passed, live passed, wrap passed, keep passed. Date: 2026-12-19. ModJolt 0.4.0-rc.6. |
 | Linux | Not recorded. | Not recorded. |
 
 ModJolt has not reviewed this mod. The author's own verification is not assumed: ModJolt runs every check again on your machine when you import it. The checks ran with Node 24.22.3.

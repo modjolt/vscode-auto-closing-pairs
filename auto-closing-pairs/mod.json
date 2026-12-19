@@ -61,6 +61,13 @@
       "files": [
         "checks/pairs.mjs changed"
       ]
+    },
+    {
+      "at": "2026-12-19T20:28:01.861Z",
+      "reason": "Start each new line with End instead of Cmd+Down, so the checks also run on Linux and Windows",
+      "files": [
+        "checks/pairs.mjs changed"
+      ]
     }
   ],
   "guards": [
@@ -92,7 +99,7 @@
       "state": "verified",
       "ref": "1.151.0",
       "commit": "b0a88f1ae0e77a6c2f8c67a67ff4f514ab307a97",
-      "content": "4b0cd66501cdb7cce1a95931c95a85a7acab30c68b505131eb9fd0b2778e90f1",
+      "content": "fac8641baf0e56dd026cd56878d5f9ef5352137bad371d63fe73cbfb736daead",
       "refKind": "tag",
       "env": {
         "os": "darwin",
@@ -142,7 +149,7 @@
     "hints": [],
     "build": "mkdir -p .build/bin && corepack enable --install-directory .build/bin pnpm && PATH=\"$PWD/.build/bin:$PATH\" node build/next/build-fast.ts"
   },
-  "hash": "4b0cd66501cdb7cce1a95931c95a85a7acab30c68b505131eb9fd0b2778e90f1",
+  "hash": "fac8641baf0e56dd026cd56878d5f9ef5352137bad371d63fe73cbfb736daead",
   "listing": {
     "description": "Choose which pairs close automatically and wrap a selection, per language:…, for microsoft/vscode 1.151.0. Community mod. Not reviewed by ModJolt. Runs on macOS. Linux not recorded.",
     "topics": [
